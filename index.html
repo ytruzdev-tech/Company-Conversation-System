@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CompanyCon by Yule — Company Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0a0c10; --surface:#111318; --surface2:#181c24; --surface3:#1f2430;
+  --border:#252a36; --border2:#2e3548;
+  --accent:#4f8ef7; --accent2:#7c5cfc; --accent3:#22d3a4;
+  --danger:#f7564f; --warn:#f7c44f; --success:#22d3a4;
+  --text:#e8eaf0; --text2:#9aa3b8; --text3:#5c6478;
+  --radius:14px; --radius-sm:8px;
+  --shadow:0 4px 24px rgba(0,0,0,.4); --shadow-lg:0 8px 48px rgba(0,0,0,.6);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow:hidden}
+h1,h2,h3,h4{font-family:'Syne',sans-serif}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+
+/* ═══════════ AUTH ═══════════ */
+#authScreen{
+  position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse 80% 60% at 50% 20%,rgba(79,142,247,.13) 0%,transparent 70%),
+             radial-gradient(ellipse 60% 40% at 80% 80%,rgba(124,92,252,.11) 0%,transparent 60%),var(--bg);
+  z-index:100;overflow-y:auto;padding:20px 0;
+}
+.auth-card{
+  width:440px;background:var(--surface);border:1px solid var(--border);
+  border-radius:24px;padding:38px 40px;box-shadow:var(--shadow-lg);
+  animation:fadeUp .45s ease;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+.auth-logo{display:flex;align-items:center;gap:10px;margin-bottom:28px}
+.auth-logo .logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.auth-logo span{font-family:'Syne',sans-serif;font-size:21px;font-weight:700}
+.auth-title{font-size:24px;font-weight:700;margin-bottom:5px}
+.auth-sub{color:var(--text2);font-size:13px;margin-bottom:24px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:11px;font-weight:600;color:var(--text2);margin-bottom:5px;letter-spacing:.5px;text-transform:uppercase}
+.form-group input,.form-group select,.form-group textarea{
+  width:100%;background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--radius-sm);color:var(--text);font-family:'DM Sans',sans-serif;
+  font-size:14px;padding:10px 13px;outline:none;transition:border .2s;
+}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent)}
+.form-group select option{background:var(--surface2)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn-primary{
+  width:100%;padding:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none;border-radius:var(--radius-sm);color:#fff;font-family:'Syne',sans-serif;
+  font-size:14px;font-weight:600;cursor:pointer;margin-top:6px;transition:opacity .2s,transform .15s;
+}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px)}
+.btn-primary:active{transform:translateY(0)}
+.auth-switch{text-align:center;margin-top:18px;font-size:13px;color:var(--text2)}
+.auth-switch a{color:var(--accent);cursor:pointer;font-weight:500}
+.auth-switch a:hover{text-decoration:underline}
+.err-msg{color:var(--danger);font-size:12px;margin-bottom:8px;padding:8px 10px;background:rgba(247,86,79,.08);border-radius:6px;border-left:3px solid var(--danger);display:none}
+
+/* ═══════════ APP ═══════════ */
+#appScreen{display:none;height:100vh;flex-direction:column}
+#appScreen.active{display:flex}
+
+/* TOP NAV */
+.topnav{height:54px;flex-shrink:0;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 18px;gap:10px;z-index:10;position:relative}
+.topnav .logo{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px}
+.topnav .logo .li{width:27px;height:27px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.topnav .spacer{flex:1}
+.nav-btn{padding:6px 13px;border-radius:var(--radius-sm);border:1px solid var(--border);background:transparent;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px}
+.nav-btn:hover{background:var(--surface2);color:var(--text);border-color:var(--border2)}
+.nav-btn.active{background:var(--surface2);color:var(--accent);border-color:var(--accent)}
+.user-chip{display:flex;align-items:center;gap:8px;padding:3px 10px 3px 3px;border-radius:99px;border:1px solid var(--border);background:var(--surface2);cursor:pointer;transition:border-color .2s;position:relative}
+.user-chip:hover{border-color:var(--accent)}
+.avatar-sm{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;overflow:hidden;flex-shrink:0}
+.avatar-sm img{width:100%;height:100%;object-fit:cover}
+.user-chip>span{font-size:13px;font-weight:500}
+
+/* NOTIF */
+.notif-btn{position:relative;width:34px;height:34px;border-radius:var(--radius-sm);border:1px solid var(--border);background:transparent;color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:all .2s}
+.notif-btn:hover{background:var(--surface2);color:var(--text)}
+.notif-badge{position:absolute;top:-4px;right:-4px;background:var(--danger);color:#fff;font-size:9px;font-weight:700;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
+.notif-panel{position:absolute;top:54px;right:70px;width:320px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-lg);z-index:50;display:none;max-height:400px;overflow:hidden;flex-direction:column}
+.notif-panel.open{display:flex}
+.notif-panel-header{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.notif-panel-header h4{font-size:14px;font-weight:700}
+.notif-clear{font-size:12px;color:var(--accent);cursor:pointer}
+.notif-list{overflow-y:auto;flex:1}
+.notif-item{padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;display:flex;gap:10px}
+.notif-item:hover{background:var(--surface2)}
+.notif-item.unread{background:rgba(79,142,247,.05)}
+.notif-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:4px}
+.notif-dot.read{background:transparent;border:1px solid var(--border2)}
+.notif-text{font-size:13px;line-height:1.4}
+.notif-time{font-size:11px;color:var(--text3);margin-top:3px}
+
+/* SIDEBAR */
+.app-body{flex:1;display:flex;overflow:hidden}
+.sidebar{width:232px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.sidebar-profile{padding:14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .2s;display:flex;align-items:center;gap:10px}
+.sidebar-profile:hover{background:var(--surface2)}
+.avatar-md{width:38px;height:38px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;overflow:hidden;border:2px solid var(--border2)}
+.avatar-md img{width:100%;height:100%;object-fit:cover}
+.profile-info{min-width:0}
+.profile-info .pname{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-info .prole{font-size:11px;color:var(--text2);margin-top:1px}
+.sidebar-section{padding:10px 14px 3px}
+.sidebar-section-title{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:5px}
+.sidebar-item{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:var(--radius-sm);cursor:pointer;transition:background .15s;font-size:13px;color:var(--text2)}
+.sidebar-item:hover{background:var(--surface2);color:var(--text)}
+.sidebar-item.active{background:rgba(79,142,247,.12);color:var(--accent)}
+.sidebar-item .sicon{font-size:14px;width:18px;text-align:center}
+.sidebar-item .sbadge{margin-left:auto;background:var(--danger);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px}
+.sidebar-footer{margin-top:auto;padding:10px 14px;border-top:1px solid var(--border)}
+.logout-btn{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:var(--radius-sm);cursor:pointer;transition:background .15s;font-size:13px;color:var(--text3)}
+.logout-btn:hover{background:rgba(247,86,79,.1);color:var(--danger)}
+
+/* MAIN */
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.view{display:none;flex:1;overflow:hidden;flex-direction:column}
+.view.active{display:flex}
+
+/* DASHBOARD */
+.dash-wrap{padding:24px;overflow-y:auto;flex:1}
+.dash-header{margin-bottom:20px}
+.dash-header h2{font-size:22px;font-weight:700}
+.dash-header p{color:var(--text2);font-size:13px;margin-top:4px}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;transition:border-color .2s}
+.stat-card:hover{border-color:var(--border2)}
+.stat-label{font-size:11px;color:var(--text2);margin-bottom:7px;text-transform:uppercase;letter-spacing:.5px}
+.stat-value{font-family:'Syne',sans-serif;font-size:26px;font-weight:700}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:3px}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dash-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.dash-card h4{font-size:12px;font-weight:600;margin-bottom:12px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px}
+.activity-item{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px solid var(--border)}
+.activity-item:last-child{border-bottom:none}
+.activity-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);margin-top:5px;flex-shrink:0}
+.activity-text{font-size:13px}
+.activity-time{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* CHAT */
+.chat-layout{display:flex;flex:1;overflow:hidden}
+.chat-list{width:272px;flex-shrink:0;border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.chat-list-header{padding:14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.chat-list-header h3{font-size:14px;font-weight:700;flex:1}
+.icon-btn{width:30px;height:30px;border-radius:var(--radius-sm);border:1px solid var(--border);background:transparent;color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;transition:all .2s}
+.icon-btn:hover{background:var(--surface2);color:var(--accent);border-color:var(--accent)}
+.chat-search{padding:9px 12px;border-bottom:1px solid var(--border)}
+.chat-search input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;padding:7px 11px;outline:none;transition:border .2s}
+.chat-search input:focus{border-color:var(--accent)}
+.chat-list-items{flex:1;overflow-y:auto}
+.chat-item{display:flex;align-items:center;gap:10px;padding:11px 13px;cursor:pointer;transition:background .15s;border-bottom:1px solid var(--border)}
+.chat-item:hover{background:var(--surface2)}
+.chat-item.active{background:rgba(79,142,247,.08)}
+.ci-avatar{width:36px;height:36px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}
+.ci-info{flex:1;min-width:0}
+.ci-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci-last{font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.ci-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.ci-time{font-size:10px;color:var(--text3)}
+
+/* CHAT WINDOW */
+.chat-window{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.chat-header{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-shrink:0}
+.ch-avatar{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}
+.ch-info{flex:1}
+.ch-name{font-size:14px;font-weight:700}
+.ch-sub{font-size:11px;color:var(--text2)}
+.ch-members{font-size:12px;color:var(--text3);margin-left:auto}
+.messages-wrap{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px}
+.msg-row{display:flex;gap:9px}
+.msg-row.own{flex-direction:row-reverse}
+.msg-avatar{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;overflow:hidden}
+.msg-avatar img{width:100%;height:100%;object-fit:cover}
+.msg-content{max-width:64%}
+.msg-row.own .msg-content{align-items:flex-end;display:flex;flex-direction:column}
+.msg-meta{display:flex;align-items:center;gap:5px;margin-bottom:3px}
+.msg-row.own .msg-meta{flex-direction:row-reverse}
+.msg-name{font-size:11px;font-weight:600}
+.msg-time{font-size:10px;color:var(--text3)}
+.msg-mention{color:var(--accent);font-weight:600}
+.msg-bubble{padding:9px 13px;border-radius:13px;font-size:13px;line-height:1.5;background:var(--surface2);border:1px solid var(--border);word-break:break-word}
+.msg-row.own .msg-bubble{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff}
+.msg-image{max-width:220px;border-radius:10px;margin-top:4px;border:1px solid var(--border);overflow:hidden;cursor:pointer}
+.msg-image img{width:100%;display:block}
+.msg-voice{background:var(--surface2);border:1px solid var(--border);border-radius:13px;padding:10px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;min-width:160px}
+.msg-row.own .msg-voice{background:rgba(255,255,255,.15);border-color:transparent}
+.voice-play{width:28px;height:28px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.voice-waveform{flex:1;display:flex;align-items:center;gap:2px;height:24px}
+.voice-bar{width:3px;border-radius:2px;background:var(--accent);opacity:.7}
+.voice-dur{font-size:11px;color:var(--text3);flex-shrink:0}
+.chat-input-area{padding:12px 16px;border-top:1px solid var(--border);display:flex;align-items:flex-end;gap:8px;flex-shrink:0}
+.chat-input-area textarea{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;padding:9px 13px;outline:none;resize:none;height:40px;max-height:110px;overflow-y:auto;transition:border .2s}
+.chat-input-area textarea:focus{border-color:var(--accent)}
+.send-btn{width:40px;height:40px;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:opacity .2s,transform .15s;flex-shrink:0}
+.send-btn:hover{opacity:.9;transform:scale(1.05)}
+.input-action-btn{width:38px;height:38px;border-radius:var(--radius-sm);border:1px solid var(--border);background:transparent;color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:all .2s;flex-shrink:0}
+.input-action-btn:hover{background:var(--surface2);color:var(--accent)}
+.input-action-btn.recording{background:rgba(247,86,79,.15);color:var(--danger);border-color:var(--danger);animation:pulse-rec 1s infinite}
+@keyframes pulse-rec{0%,100%{opacity:1}50%{opacity:.6}}
+.rec-indicator{display:none;align-items:center;gap:8px;padding:8px 13px;background:rgba(247,86,79,.1);border-top:1px solid rgba(247,86,79,.2);font-size:12px;color:var(--danger);flex-shrink:0}
+.rec-indicator.active{display:flex}
+.rec-dot{width:8px;height:8px;border-radius:50%;background:var(--danger);animation:pulse-rec .8s infinite}
+.chat-placeholder{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:var(--text3)}
+.chat-placeholder .cp-icon{font-size:44px;margin-bottom:4px}
+.chat-placeholder h3{font-family:'Syne',sans-serif;font-size:17px;color:var(--text2)}
+.chat-placeholder p{font-size:13px}
+.section-divider{text-align:center;padding:7px 0;font-size:11px;color:var(--text3);position:relative}
+.section-divider::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:var(--border)}
+.section-divider span{background:var(--bg);padding:0 10px;position:relative}
+
+/* PROFILE */
+.profile-view{flex:1;overflow-y:auto;padding:24px}
+.profile-card{max-width:540px;background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden}
+.profile-banner{height:110px;background:linear-gradient(135deg,var(--accent),var(--accent2),#8b5cf6);position:relative}
+.profile-avatar-wrap{position:absolute;bottom:-26px;left:22px}
+.profile-avatar{width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));border:3px solid var(--surface);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;overflow:hidden;cursor:pointer;position:relative}
+.profile-avatar img{width:100%;height:100%;object-fit:cover}
+.avatar-overlay{position:absolute;inset:0;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;font-size:18px;cursor:pointer}
+.profile-avatar:hover .avatar-overlay{opacity:1}
+#avatarInput{display:none}
+.profile-body{padding:40px 22px 22px}
+.profile-name{font-family:'Syne',sans-serif;font-size:20px;font-weight:700}
+.profile-role-badge{display:inline-flex;align-items:center;padding:3px 11px;border-radius:99px;font-size:11px;font-weight:600;margin-top:5px;margin-bottom:12px}
+.profile-info-rows{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.pinfo-row{display:flex;align-items:flex-start;gap:10px}
+.pinfo-icon{font-size:15px;margin-top:1px}
+.pinfo-label{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--text3)}
+.pinfo-val{font-size:13px}
+.bio-section{margin-bottom:16px}
+.bio-section label{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);display:block;margin-bottom:5px}
+.bio-section textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;padding:9px 11px;outline:none;resize:none;height:72px;transition:border .2s}
+.bio-section textarea:focus{border-color:var(--accent)}
+.btn-save{padding:9px 18px;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;font-family:'Syne',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:opacity .2s;display:inline-flex;align-items:center;gap:6px}
+.btn-save:hover{opacity:.9}
+.btn-outline{padding:9px 18px;border-radius:var(--radius-sm);border:1px solid var(--border);background:transparent;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.btn-outline:hover{background:var(--surface2);color:var(--text)}
+.profile-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* TICKETS */
+.tickets-wrap{padding:22px;overflow-y:auto;flex:1}
+.tickets-header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.tickets-header h2{font-size:19px;font-weight:700;flex:1}
+.btn-new-ticket{padding:8px 16px;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;font-family:'Syne',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:opacity .2s;display:flex;align-items:center;gap:6px}
+.btn-new-ticket:hover{opacity:.9}
+.tickets-table{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.tickets-table table{width:100%;border-collapse:collapse}
+.tickets-table th{padding:11px 14px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);border-bottom:1px solid var(--border);background:var(--surface2)}
+.tickets-table td{padding:13px 14px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tickets-table tr:last-child td{border-bottom:none}
+.tickets-table tr:hover td{background:rgba(255,255,255,.02)}
+.ticket-row{cursor:pointer}
+.pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:600}
+.pill.open{background:rgba(34,211,164,.15);color:var(--accent3)}
+.pill.inprogress{background:rgba(79,142,247,.15);color:var(--accent)}
+.pill.closed{background:rgba(255,255,255,.06);color:var(--text3)}
+.pill.high{background:rgba(247,86,79,.15);color:var(--danger)}
+.pill.medium{background:rgba(247,196,79,.15);color:var(--warn)}
+.pill.low{background:rgba(255,255,255,.06);color:var(--text3)}
+.ticket-detail{display:none;flex-direction:column;flex:1;overflow:hidden}
+.ticket-detail.active{display:flex}
+.td-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-shrink:0}
+.td-back{padding:6px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:transparent;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px}
+.td-back:hover{background:var(--surface2);color:var(--text)}
+.td-info{flex:1}
+.td-info h3{font-size:15px;font-weight:700}
+.td-info .td-meta{font-size:11px;color:var(--text2);margin-top:3px}
+.td-body{display:flex;flex:1;overflow:hidden}
+.td-chat{flex:1;display:flex;flex-direction:column;overflow:hidden;border-right:1px solid var(--border)}
+.td-sidebar{width:224px;padding:18px;overflow-y:auto;flex-shrink:0}
+.td-sidebar h4{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-bottom:10px}
+.td-field{margin-bottom:14px}
+.td-field label{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);display:block;margin-bottom:4px}
+.td-field select,.td-field input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;padding:7px 9px;outline:none}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-overlay.active{opacity:1;pointer-events:auto}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:26px;width:460px;max-width:95vw;box-shadow:var(--shadow-lg);animation:fadeUp .3s ease;max-height:90vh;overflow-y:auto}
+.modal h3{font-size:17px;font-weight:700;margin-bottom:4px}
+.modal .modal-sub{font-size:13px;color:var(--text2);margin-bottom:18px}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.btn-ghost{padding:8px 16px;border-radius:var(--radius-sm);border:1px solid var(--border);background:transparent;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .2s}
+.btn-ghost:hover{background:var(--surface2);color:var(--text)}
+
+/* PIN MODAL */
+.pin-input-wrap{display:flex;gap:10px;justify-content:center;margin:18px 0}
+.pin-digit{width:48px;height:56px;background:var(--surface2);border:2px solid var(--border);border-radius:10px;text-align:center;font-size:22px;font-weight:700;color:var(--text);outline:none;font-family:'Syne',sans-serif;transition:border .2s}
+.pin-digit:focus{border-color:var(--accent)}
+
+/* ROLE COLORS */
+.role-color-admin{background:rgba(247,86,79,.15);color:#f7564f}
+.role-color-super{background:rgba(124,92,252,.15);color:#7c5cfc}
+.role-color-manager{background:rgba(247,196,79,.15);color:#f7c44f}
+.role-color-employee{background:rgba(34,211,164,.15);color:#22d3a4}
+.role-color-support{background:rgba(79,142,247,.15);color:#4f8ef7}
+.role-color-guest{background:rgba(255,255,255,.08);color:#9aa3b8}
+.role-color-hr{background:rgba(247,130,79,.15);color:#f7824f}
+
+/* MISC */
+.online-dot{width:7px;height:7px;border-radius:50%;background:var(--accent3);flex-shrink:0}
+.empty-state{text-align:center;padding:44px 20px;color:var(--text3)}
+.empty-state .es-icon{font-size:38px;margin-bottom:10px}
+.empty-state p{font-size:13px}
+input[type=checkbox]{accent-color:var(--accent);width:14px;height:14px}
+.check-row{display:flex;align-items:center;gap:8px;font-size:13px;padding:5px 0;cursor:pointer}
+.check-row:hover{color:var(--text)}
+
+/* TOAST */
+#toast{position:fixed;bottom:22px;right:22px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 16px;font-size:13px;box-shadow:var(--shadow);opacity:0;transition:opacity .3s;z-index:999;pointer-events:none;max-width:280px}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════
+     AUTH SCREEN
+═══════════════════════════════ -->
+<div id="authScreen">
+  <!-- LOGIN -->
+  <div class="auth-card" id="loginCard">
+    <div class="auth-logo"><div class="logo-icon">💬</div><span>CompanyCon</span></div>
+    <div class="auth-title">Welcome back</div>
+    <div class="auth-sub">Sign in to your workspace</div>
+    <div class="form-group"><label>Username</label><input type="text" id="loginUser" placeholder="Enter username" autocomplete="off"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="loginPass" placeholder="Enter password"></div>
+    <div class="form-group">
+      <label>Role</label>
+      <select id="loginRole">
+        <option value="admin">Administrator (Admin)</option>
+        <option value="super">Superuser / Moderator</option>
+        <option value="manager">Manager / Team Leader</option>
+        <option value="employee">Employee / Staff / User</option>
+        <option value="support">Support / IT Support</option>
+        <option value="guest">Guest / External Collaborator</option>
+        <option value="hr">HR / Admin Assistant</option>
+      </select>
+    </div>
+    <div class="err-msg" id="loginError"></div>
+    <button class="btn-primary" onclick="doLogin()">Sign In →</button>
+    <div class="auth-switch">Don't have an account? <a onclick="showSignup()">Sign Up</a></div>
+  </div>
+
+  <!-- SIGNUP -->
+  <div class="auth-card" id="signupCard" style="display:none">
+    <div class="auth-logo"><div class="logo-icon">💬</div><span>CompanyCon</span></div>
+    <div class="auth-title">Create account</div>
+    <div class="auth-sub">Join your company workspace</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Full Name</label><input type="text" id="signupName" placeholder="Your full name"></div>
+      <div class="form-group"><label>Username</label><input type="text" id="signupUser" placeholder="Choose username" autocomplete="off"></div>
+    </div>
+    <div class="form-group">
+      <label>Create Your Email <span style="font-size:10px;color:var(--text3);text-transform:none;letter-spacing:0">(format: yourname@company.com)</span></label>
+      <input type="email" id="signupEmail" placeholder="yourname@company.com">
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Password</label><input type="password" id="signupPass" placeholder="Min. 6 characters"></div>
+      <div class="form-group">
+        <label>PIN <span style="font-size:10px;color:var(--text3);text-transform:none;letter-spacing:0">(4 digits)</span></label>
+        <input type="password" id="signupPin" placeholder="e.g. 1234" maxlength="4" pattern="[0-9]{4}" inputmode="numeric">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Role</label>
+      <select id="signupRole">
+        <option value="employee">Employee / Staff / User</option>
+        <option value="admin">Administrator (Admin)</option>
+        <option value="super">Superuser / Moderator</option>
+        <option value="manager">Manager / Team Leader</option>
+        <option value="support">Support / IT Support</option>
+        <option value="guest">Guest / External Collaborator</option>
+        <option value="hr">HR / Admin Assistant</option>
+      </select>
+    </div>
+    <div class="err-msg" id="signupError"></div>
+    <button class="btn-primary" onclick="doSignup()">Create Account →</button>
+    <div class="auth-switch">Already have an account? <a onclick="showLogin()">Sign In</a></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     APP SCREEN
+═══════════════════════════════ -->
+<div id="appScreen">
+  <div class="topnav">
+    <div class="logo"><div class="li">💬</div> NexusWork</div>
+    <div class="spacer"></div>
+    <button class="nav-btn active" id="navDashboard" onclick="setView('dashboard')">📊 Dashboard</button>
+    <button class="nav-btn" id="navChat" onclick="setView('chat')">💬 Chat</button>
+    <button class="nav-btn" id="navTickets" onclick="setView('tickets')">🎫 Tickets</button>
+    <!-- NOTIF -->
+    <div class="notif-btn" id="notifBtn" onclick="toggleNotifPanel()">
+      🔔
+      <div class="notif-badge" id="notifBadge" style="display:none">0</div>
+    </div>
+    <div class="user-chip" onclick="setView('profile')">
+      <div class="avatar-sm" id="topAvatar"></div>
+      <span id="topName"></span>
+    </div>
+  </div>
+
+  <!-- NOTIF PANEL -->
+  <div class="notif-panel" id="notifPanel">
+    <div class="notif-panel-header">
+      <h4>🔔 Notifications</h4>
+      <span class="notif-clear" onclick="clearNotifs()">Clear all</span>
+    </div>
+    <div class="notif-list" id="notifList"></div>
+  </div>
+
+  <div class="app-body">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-profile" onclick="setView('profile')">
+        <div class="avatar-md" id="sideAvatar"></div>
+        <div class="profile-info">
+          <div class="pname" id="sideName"></div>
+          <div class="prole" id="sideRole"></div>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Navigation</div>
+        <div class="sidebar-item active" id="si-dashboard" onclick="setView('dashboard')"><span class="sicon">📊</span> Dashboard</div>
+        <div class="sidebar-item" id="si-profile" onclick="setView('profile')"><span class="sicon">👤</span> My Profile</div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Channels</div>
+        <div class="sidebar-item" id="si-chat" onclick="setView('chat')"><span class="sicon">💬</span> Messages</div>
+        <div class="sidebar-item" id="si-tickets" onclick="setView('tickets')"><span class="sicon">🎫</span> Tickets</div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Group Channels</div>
+        <div id="sidebarChannels"></div>
+      </div>
+      <div class="sidebar-footer">
+        <div class="logout-btn" onclick="doLogout()">🚪 Sign Out</div>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+
+      <!-- DASHBOARD -->
+      <div class="view active" id="view-dashboard">
+        <div class="dash-wrap">
+          <div class="dash-header">
+            <h2 id="dashGreet">Good morning!</h2>
+            <p>Here's what's happening in your workspace today.</p>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-label">Team Members</div><div class="stat-value" id="statMembers">0</div><div class="stat-sub">Active users</div></div>
+            <div class="stat-card"><div class="stat-label">Open Tickets</div><div class="stat-value" id="statTickets">0</div><div class="stat-sub">Awaiting resolution</div></div>
+            <div class="stat-card"><div class="stat-label">Group Chats</div><div class="stat-value" id="statChats">0</div><div class="stat-sub">Active channels</div></div>
+            <div class="stat-card"><div class="stat-label">Your Role</div><div class="stat-value" style="font-size:17px" id="statRole">—</div><div class="stat-sub">Access level</div></div>
+          </div>
+          <div class="dash-grid">
+            <div class="dash-card"><h4>Recent Activity</h4><div id="activityFeed"></div></div>
+            <div class="dash-card"><h4>Team Members</h4><div id="teamList"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAT -->
+      <div class="view" id="view-chat">
+        <div class="chat-layout">
+          <div class="chat-list">
+            <div class="chat-list-header">
+              <h3>Messages</h3>
+              <button class="icon-btn" title="New Group" onclick="openCreateGroupModal()">＋</button>
+            </div>
+            <div class="chat-search"><input type="text" placeholder="🔍 Search chats..." id="chatSearchInput" oninput="filterChats()"></div>
+            <div class="chat-list-items" id="chatListItems"></div>
+          </div>
+          <div class="chat-window" id="chatWindowArea">
+            <div class="chat-placeholder">
+              <div class="cp-icon">💬</div>
+              <h3>Select a conversation</h3>
+              <p>Choose a group or channel to start chatting</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROFILE -->
+      <div class="view" id="view-profile">
+        <div class="profile-view">
+          <div class="profile-card">
+            <div class="profile-banner"></div>
+            <div class="profile-avatar-wrap">
+              <div class="profile-avatar" onclick="document.getElementById('avatarInput').click()">
+                <div id="profileAvatarContent"></div>
+                <div class="avatar-overlay">📷</div>
+              </div>
+              <input type="file" id="avatarInput" accept="image/*" onchange="uploadAvatar(event)">
+            </div>
+            <div class="profile-body">
+              <div class="profile-name" id="profileName"></div>
+              <div class="profile-role-badge" id="profileRoleBadge"></div>
+              <div class="profile-info-rows">
+                <div class="pinfo-row"><span class="pinfo-icon">📧</span><div><div class="pinfo-label">Email</div><div class="pinfo-val" id="profileEmail"></div></div></div>
+                <div class="pinfo-row"><span class="pinfo-icon">🏷️</span><div><div class="pinfo-label">Username</div><div class="pinfo-val" id="profileUsername"></div></div></div>
+                <div class="pinfo-row"><span class="pinfo-icon">🏢</span><div><div class="pinfo-label">Department</div><div class="pinfo-val" id="profileDept"></div></div></div>
+              </div>
+              <div class="bio-section">
+                <label>Bio</label>
+                <textarea id="bioInput" placeholder="Write something about yourself..."></textarea>
+              </div>
+              <div class="form-group"><label>Display Name</label><input type="text" id="displayNameInput" placeholder="Your display name"></div>
+              <div class="profile-actions">
+                <button class="btn-save" onclick="saveProfile()">💾 Save Changes</button>
+                <button class="btn-outline" onclick="openChangePinModal()">🔐 Change PIN</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TICKETS -->
+      <div class="view" id="view-tickets">
+        <div id="ticketListView" style="display:flex;flex-direction:column;flex:1;overflow:hidden">
+          <div class="tickets-wrap">
+            <div class="tickets-header">
+              <h2>🎫 Support Tickets</h2>
+              <button class="btn-new-ticket" onclick="openNewTicketModal()">＋ New Ticket</button>
+            </div>
+            <div class="tickets-table">
+              <table>
+                <thead><tr><th>#</th><th>Subject</th><th>Priority</th><th>Status</th><th>Assigned To</th><th>Created</th></tr></thead>
+                <tbody id="ticketsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="ticket-detail" id="ticketDetailView">
+          <div class="td-header">
+            <button class="td-back" onclick="closeTicketDetail()">← Back</button>
+            <div class="td-info"><h3 id="tdTitle"></h3><div class="td-meta" id="tdMeta"></div></div>
+          </div>
+          <div class="td-body">
+            <div class="td-chat">
+              <div class="messages-wrap" id="ticketMessages"></div>
+              <div class="chat-input-area">
+                <textarea id="ticketInput" placeholder="Reply to ticket..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendTicketMsg()}"></textarea>
+                <button class="send-btn" onclick="sendTicketMsg()">➤</button>
+              </div>
+            </div>
+            <div class="td-sidebar">
+              <h4>Ticket Details</h4>
+              <div class="td-field"><label>Status</label><select id="tdStatus" onchange="updateTicketStatus()"><option value="open">Open</option><option value="inprogress">In Progress</option><option value="closed">Closed</option></select></div>
+              <div class="td-field"><label>Priority</label><select id="tdPriority"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div>
+              <div class="td-field"><label>Assigned To</label><select id="tdAssigned" onchange="updateTicketAssign()"></select></div>
+              <div class="td-field" style="margin-top:18px"><div class="pinfo-label" style="margin-bottom:6px">Created By</div><div id="tdCreator" style="font-size:13px"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /main -->
+  </div><!-- /app-body -->
+</div><!-- /appScreen -->
+
+<!-- ═══════════════════════════════
+     MODALS
+═══════════════════════════════ -->
+
+<!-- Create Group -->
+<div class="modal-overlay" id="createGroupModal">
+  <div class="modal">
+    <h3>Create Group Chat</h3>
+    <div class="modal-sub">Set up a new conversation channel</div>
+    <div class="form-group"><label>Group Name</label><input type="text" id="newGroupName" placeholder="e.g. Project Alpha Team"></div>
+    <div class="form-group"><label>Description (optional)</label><input type="text" id="newGroupDesc" placeholder="What's this group about?"></div>
+    <div class="form-group">
+      <label>Add Members</label>
+      <div id="memberCheckboxes" style="max-height:170px;overflow-y:auto;padding:8px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm)"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('createGroupModal')">Cancel</button>
+      <button class="btn-primary" style="width:auto;padding:8px 18px" onclick="createGroup()">Create Group</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Ticket -->
+<div class="modal-overlay" id="newTicketModal">
+  <div class="modal">
+    <h3>New Support Ticket</h3>
+    <div class="modal-sub">Describe the issue and we'll get it resolved</div>
+    <div class="form-group"><label>Subject</label><input type="text" id="ticketSubject" placeholder="Brief description of the issue"></div>
+    <div class="form-group"><label>Description</label><textarea style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;padding:9px 11px;outline:none;resize:none;height:85px" id="ticketDesc" placeholder="Explain in detail..."></textarea></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group"><label>Priority</label><select id="ticketPriority"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div>
+      <div class="form-group"><label>Category</label><select id="ticketCategory"><option>Technical</option><option>HR</option><option>General</option><option>IT Support</option><option>Finance</option></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('newTicketModal')">Cancel</button>
+      <button class="btn-primary" style="width:auto;padding:8px 18px" onclick="createTicket()">Submit Ticket</button>
+    </div>
+  </div>
+</div>
+
+<!-- Voice Confirm -->
+<div class="modal-overlay" id="voiceConfirmModal">
+  <div class="modal" style="text-align:center">
+    <div style="font-size:40px;margin-bottom:12px">🎙️</div>
+    <h3>Send Voice Message?</h3>
+    <div class="modal-sub">Duration: <span id="voiceDuration">0:00</span></div>
+    <div style="display:flex;gap:8px;justify-content:center;align-items:center;padding:12px 0">
+      <div class="msg-voice" style="display:inline-flex;min-width:180px">
+        <div class="voice-play">▶</div>
+        <div class="voice-waveform" id="confirmWaveform"></div>
+        <div class="voice-dur" id="confirmDur">0:00</div>
+      </div>
+    </div>
+    <div class="form-group" style="text-align:left">
+      <label>Enter your PIN to confirm</label>
+      <div class="pin-input-wrap" id="voicePinWrap"></div>
+    </div>
+    <div class="err-msg" id="voicePinError"></div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="cancelVoice()">Discard</button>
+      <button class="btn-primary" style="width:auto;padding:8px 18px" onclick="confirmSendVoice()">Send 🎙️</button>
+    </div>
+  </div>
+</div>
+
+<!-- Image Confirm -->
+<div class="modal-overlay" id="imageConfirmModal">
+  <div class="modal" style="text-align:center">
+    <div style="font-size:36px;margin-bottom:10px">🖼️</div>
+    <h3>Send Image?</h3>
+    <div class="modal-sub">Preview of the image you're sending</div>
+    <img id="imgPreview" src="" alt="preview" style="max-width:100%;max-height:200px;border-radius:10px;border:1px solid var(--border);margin-bottom:14px">
+    <div class="form-group" style="text-align:left">
+      <label>Enter your PIN to confirm</label>
+      <div class="pin-input-wrap" id="imgPinWrap"></div>
+    </div>
+    <div class="err-msg" id="imgPinError"></div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('imageConfirmModal')">Cancel</button>
+      <button class="btn-primary" style="width:auto;padding:8px 18px" onclick="confirmSendImage()">Send 🖼️</button>
+    </div>
+  </div>
+</div>
+
+<!-- Change PIN -->
+<div class="modal-overlay" id="changePinModal">
+  <div class="modal">
+    <h3>🔐 Change PIN</h3>
+    <div class="modal-sub">Verify your email first, then set a new PIN</div>
+    <div class="form-group"><label>Your Email Address</label><input type="email" id="changePinEmail" placeholder="Enter your registered email"></div>
+    <div class="err-msg" id="changePinError"></div>
+    <div id="changePinStep2" style="display:none">
+      <div class="form-group"><label>New PIN (4 digits)</label><input type="password" id="newPinInput" placeholder="Enter new 4-digit PIN" maxlength="4" inputmode="numeric"></div>
+      <div class="form-group"><label>Confirm New PIN</label><input type="password" id="confirmNewPin" placeholder="Re-enter new PIN" maxlength="4" inputmode="numeric"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('changePinModal')">Cancel</button>
+      <button class="btn-primary" style="width:auto;padding:8px 18px" id="changePinBtn" onclick="handleChangePinStep()">Verify Email →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Image input (hidden) -->
+<input type="file" id="chatImageInput" accept="image/*" style="display:none" onchange="onChatImageSelected(event)">
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════
+const ROLE_LABELS={admin:'Administrator',super:'Superuser / Moderator',manager:'Manager / Team Leader',employee:'Employee / Staff',support:'Support / IT Support',guest:'Guest / External',hr:'HR / Admin Assistant'};
+const ROLE_COLORS={admin:'role-color-admin',super:'role-color-super',manager:'role-color-manager',employee:'role-color-employee',support:'role-color-support',guest:'role-color-guest',hr:'role-color-hr'};
+const ROLE_EMOJI={admin:'👑',super:'⚡',manager:'📋',employee:'👨‍💻',support:'🛠️',guest:'🌐',hr:'📂'};
+
+let db={
+  users:[
+    {id:1,username:'admin',password:'Admin@123',pin:'1234',name:'Alex Rivera',email:'alex@company.com',role:'admin',bio:'Company Administrator.',avatar:null},
+    {id:2,username:'mod1',password:'Mod@123',pin:'2345',name:'Sam Chen',email:'sam@company.com',role:'super',bio:'Platform Moderator.',avatar:null},
+    {id:3,username:'mgr1',password:'Mgr@123',pin:'3456',name:'Jordan Lee',email:'jordan@company.com',role:'manager',bio:'Team Lead, Product.',avatar:null},
+    {id:4,username:'emp1',password:'Emp@123',pin:'4567',name:'Maya Patel',email:'maya@company.com',role:'employee',bio:'Frontend Developer.',avatar:null},
+    {id:5,username:'support1',password:'Sup@123',pin:'5678',name:'Chris Kim',email:'chris@company.com',role:'support',bio:'IT Support Specialist.',avatar:null},
+    {id:6,username:'hr1',password:'Hr@123',pin:'6789',name:'Dana Torres',email:'dana@company.com',role:'hr',bio:'HR & Admin Assistant.',avatar:null},
+  ],
+  groups:[],
+  messages:{},
+  tickets:[],
+  ticketMessages:{},
+  nextId:100,
+};
+
+let currentUser=null,activeGroupId=null,activeTicketId=null;
+let notifications=[];
+let mediaRecorder=null,audioChunks=[],recordingTimer=null,recordingSeconds=0;
+let pendingVoiceBlob=null,pendingImageDataUrl=null;
+let changePinEmailVerified=false;
+
+// ══════════════════════════════════════
+//  INIT GROUPS
+// ══════════════════════════════════════
+function initDefaultGroups(){
+  if(db.groups.length>0)return;
+  db.groups=[
+    {id:'g-all',name:'🌐 All Hands',description:'Company-wide channel',members:db.users.map(u=>u.id),role:null,createdBy:1,createdAt:new Date().toISOString()},
+    {id:'g-admin',name:'👑 Admin Hub',description:'Administrative discussions',members:db.users.filter(u=>u.role==='admin'||u.role==='super').map(u=>u.id),role:'admin',createdBy:1,createdAt:new Date().toISOString()},
+    {id:'g-managers',name:'📋 Managers',description:'Team leads and managers',members:db.users.filter(u=>u.role==='manager').map(u=>u.id),role:'manager',createdBy:1,createdAt:new Date().toISOString()},
+    {id:'g-employees',name:'👨‍💻 Employee Lounge',description:'Staff channel',members:db.users.filter(u=>u.role==='employee').map(u=>u.id),role:'employee',createdBy:1,createdAt:new Date().toISOString()},
+    {id:'g-support',name:'🛠️ IT Support',description:'Tech support team',members:db.users.filter(u=>u.role==='support').map(u=>u.id),role:'support',createdBy:1,createdAt:new Date().toISOString()},
+    {id:'g-hr',name:'📂 HR Channel',description:'Human Resources',members:db.users.filter(u=>u.role==='hr').map(u=>u.id),role:'hr',createdBy:1,createdAt:new Date().toISOString()},
+  ];
+  const seeds=[
+    {g:'g-all',uid:1,text:'Welcome everyone to CompanyCon! 🎉'},
+    {g:'g-all',uid:3,text:'Thanks! Looking forward to collaborating here.'},
+    {g:'g-all',uid:4,text:'This platform looks amazing! @Sam Chen great to be here.'},
+    {g:'g-admin',uid:1,text:'Admin briefing at 3PM today.'},
+    {g:'g-managers',uid:3,text:'Team standup is at 9AM daily.'},
+    {g:'g-employees',uid:4,text:'Anyone up for lunch today?'},
+    {g:'g-support',uid:5,text:"I'll be online for IT support requests."},
+    {g:'g-hr',uid:6,text:'New benefits package info sent to all.'},
+  ];
+  seeds.forEach(s=>{
+    if(!db.messages[s.g])db.messages[s.g]=[];
+    const u=db.users.find(x=>x.id===s.uid);
+    db.messages[s.g].push({id:db.nextId++,userId:s.uid,userName:u.name,text:s.text,type:'text',time:new Date(Date.now()-Math.random()*3600000).toISOString()});
+  });
+  db.tickets=[
+    {id:'T-001',subject:'VPN not connecting',priority:'high',status:'open',category:'IT Support',createdBy:4,assignedTo:5,created:new Date(Date.now()-86400000).toISOString()},
+    {id:'T-002',subject:'Payroll question for Q2',priority:'medium',status:'inprogress',category:'HR',createdBy:3,assignedTo:6,created:new Date(Date.now()-172800000).toISOString()},
+    {id:'T-003',subject:'Office supplies request',priority:'low',status:'closed',category:'General',createdBy:4,assignedTo:1,created:new Date(Date.now()-259200000).toISOString()},
+  ];
+  db.ticketMessages['T-001']=[
+    {userId:4,text:"I can't connect to VPN from home. Getting timeout error.",time:new Date(Date.now()-86400000).toISOString()},
+    {userId:5,text:"Hi Maya! Can you try resetting your VPN credentials? Go to Settings > VPN > Reset.",time:new Date(Date.now()-82000000).toISOString()},
+  ];
+  db.ticketMessages['T-002']=[
+    {userId:3,text:"Is the Q2 payroll processed yet? I haven't received mine.",time:new Date(Date.now()-172800000).toISOString()},
+    {userId:6,text:"We're processing it now! Should be done by EOD today.",time:new Date(Date.now()-170000000).toISOString()},
+  ];
+}
+
+// ══════════════════════════════════════
+//  AUTH – STRICT LOGIN
+// ══════════════════════════════════════
+function showSignup(){document.getElementById('loginCard').style.display='none';document.getElementById('signupCard').style.display='block'}
+function showLogin(){document.getElementById('signupCard').style.display='none';document.getElementById('loginCard').style.display='block'}
+
+function doLogin(){
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value;
+  const r=document.getElementById('loginRole').value;
+  const err=document.getElementById('loginError');
+  if(!u||!p){showErr(err,'Please fill in all fields.');return}
+  // STRICT: username AND password AND role must all match
+  const user=db.users.find(x=>x.username===u && x.password===p && x.role===r);
+  if(!user){showErr(err,'Invalid username, password, or role. Please check your credentials.');return}
+  err.style.display='none';
+  loginAs(user);
+}
+
+function doSignup(){
+  const name=document.getElementById('signupName').value.trim();
+  const email=document.getElementById('signupEmail').value.trim();
+  const u=document.getElementById('signupUser').value.trim();
+  const p=document.getElementById('signupPass').value;
+  const pin=document.getElementById('signupPin').value.trim();
+  const r=document.getElementById('signupRole').value;
+  const err=document.getElementById('signupError');
+  if(!name||!email||!u||!p||!pin){showErr(err,'Please fill in all fields.');return}
+  if(p.length<6){showErr(err,'Password must be at least 6 characters.');return}
+  if(!/^\d{4}$/.test(pin)){showErr(err,'PIN must be exactly 4 digits.');return}
+  if(!email.includes('@')||!email.includes('.')){showErr(err,'Please enter a valid email address.');return}
+  if(db.users.find(x=>x.username===u)){showErr(err,'Username already taken.');return}
+  if(db.users.find(x=>x.email===email)){showErr(err,'Email already registered.');return}
+  const user={id:db.nextId++,username:u,password:p,pin,name,email,role:r,bio:'',avatar:null};
+  db.users.push(user);
+  const allHands=db.groups.find(g=>g.id==='g-all');
+  if(allHands&&!allHands.members.includes(user.id))allHands.members.push(user.id);
+  const roleGroup=db.groups.find(g=>g.role===r);
+  if(roleGroup&&!roleGroup.members.includes(user.id))roleGroup.members.push(user.id);
+  err.style.display='none';
+  showToast('Account created! Welcome, '+name+'!');
+  setTimeout(()=>loginAs(user),500);
+}
+
+function showErr(el,msg){el.textContent=msg;el.style.display='block'}
+
+function loginAs(user){
+  currentUser=user;
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('appScreen').classList.add('active');
+  updateUI();
+  setView('dashboard');
+  // auto-open user's role chat
+  setTimeout(()=>{
+    const roleGroup=db.groups.find(g=>g.role===currentUser.role&&g.members.includes(currentUser.id));
+    if(roleGroup)addNotif('👋 You were added to '+roleGroup.name,'Group Chat');
+    addNotif('Welcome back, '+currentUser.name+'!','System');
+  },800);
+}
+
+function doLogout(){
+  currentUser=null;activeGroupId=null;activeTicketId=null;
+  document.getElementById('appScreen').classList.remove('active');
+  document.getElementById('authScreen').style.display='flex';
+  document.getElementById('loginCard').style.display='block';
+  document.getElementById('signupCard').style.display='none';
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+}
+
+// ══════════════════════════════════════
+//  UI
+// ══════════════════════════════════════
+function avHtml(user){
+  if(!user)return '?';
+  if(user.avatar)return`<img src="${user.avatar}" alt="${user.name}">`;
+  return user.name.charAt(0).toUpperCase();
+}
+
+function updateUI(){
+  if(!currentUser)return;
+  const u=currentUser;
+  document.getElementById('topAvatar').innerHTML=avHtml(u);
+  document.getElementById('topName').textContent=u.name.split(' ')[0];
+  document.getElementById('sideAvatar').innerHTML=avHtml(u);
+  document.getElementById('sideName').textContent=u.name;
+  document.getElementById('sideRole').textContent=ROLE_LABELS[u.role]||u.role;
+  const h=new Date().getHours();
+  const gr=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  document.getElementById('dashGreet').textContent=gr+', '+u.name.split(' ')[0]+'! 👋';
+  document.getElementById('statMembers').textContent=db.users.length;
+  document.getElementById('statTickets').textContent=db.tickets.filter(t=>t.status!=='closed').length;
+  document.getElementById('statChats').textContent=db.groups.length;
+  document.getElementById('statRole').textContent=ROLE_EMOJI[u.role]+' '+(ROLE_LABELS[u.role]||u.role);
+  renderActivityFeed();renderTeamList();renderSidebarChannels();renderProfile();renderChatList();renderTickets();renderNotifs();
+}
+
+function renderActivityFeed(){
+  const feed=document.getElementById('activityFeed');
+  const acts=[
+    {text:currentUser.name+' signed in',time:'Just now'},
+    {text:'New ticket: "'+(db.tickets[0]?.subject||'—')+'"',time:'1h ago'},
+    {text:'All Hands has a new message',time:'2h ago'},
+    {text:db.users.length+' team members active',time:'Today'},
+  ];
+  feed.innerHTML=acts.map(a=>`<div class="activity-item"><div class="activity-dot"></div><div><div class="activity-text">${a.text}</div><div class="activity-time">${a.time}</div></div></div>`).join('');
+}
+
+function renderTeamList(){
+  const list=document.getElementById('teamList');
+  list.innerHTML=db.users.slice(0,6).map(u=>`
+    <div class="activity-item">
+      <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;overflow:hidden;">
+        ${u.avatar?`<img src="${u.avatar}" style="width:100%;height:100%;object-fit:cover">`:u.name.charAt(0)}
+      </div>
+      <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500">${u.name}</div><div style="font-size:11px;color:var(--text2)">${ROLE_LABELS[u.role]||u.role}</div></div>
+      <div class="online-dot"></div>
+    </div>`).join('');
+}
+
+function renderSidebarChannels(){
+  const wrap=document.getElementById('sidebarChannels');
+  const myGroups=db.groups.filter(g=>g.members.includes(currentUser.id));
+  wrap.innerHTML=myGroups.map(g=>`
+    <div class="sidebar-item ${activeGroupId===g.id?'active':''}" onclick="openGroupFromSidebar('${g.id}')">
+      <span class="sicon">#</span>
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${g.name}</span>
+    </div>`).join('');
+}
+
+function openGroupFromSidebar(gid){setView('chat');setTimeout(()=>openGroup(gid),50)}
+
+// ══════════════════════════════════════
+//  VIEWS
+// ══════════════════════════════════════
+function setView(v){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v)?.classList.add('active');
+  document.getElementById('si-'+v)?.classList.add('active');
+  const nb=document.getElementById('nav'+v.charAt(0).toUpperCase()+v.slice(1));
+  if(nb)nb.classList.add('active');
+  if(v==='chat')renderChatList();
+  if(v==='profile')renderProfile();
+  if(v==='tickets')renderTickets();
+  closeNotifPanel();
+}
+
+// ══════════════════════════════════════
+//  CHAT
+// ══════════════════════════════════════
+function renderChatList(){
+  const container=document.getElementById('chatListItems');
+  if(!container||!currentUser)return;
+  const myGroups=db.groups.filter(g=>g.members.includes(currentUser.id));
+  const search=(document.getElementById('chatSearchInput')?.value||'').toLowerCase();
+  const filtered=search?myGroups.filter(g=>g.name.toLowerCase().includes(search)):myGroups;
+  container.innerHTML=filtered.map(g=>{
+    const msgs=db.messages[g.id]||[];
+    const last=msgs[msgs.length-1];
+    const lastText=last?(last.type==='voice'?'🎙️ Voice message':last.type==='image'?'🖼️ Image':last.text):'No messages yet';
+    const lastTime=last?formatTime(last.time):'';
+    return`<div class="chat-item ${activeGroupId===g.id?'active':''}" onclick="openGroup('${g.id}')">
+      <div class="ci-avatar" style="background:linear-gradient(135deg,var(--accent),var(--accent2))">${g.name.charAt(0)}</div>
+      <div class="ci-info"><div class="ci-name">${g.name}</div><div class="ci-last">${esc(lastText.substring(0,38))}${lastText.length>38?'...':''}</div></div>
+      <div class="ci-right"><div class="ci-time">${lastTime}</div><div style="font-size:10px;color:var(--text3)">${g.members.length} members</div></div>
+    </div>`;
+  }).join('');
+  if(!filtered.length)container.innerHTML='<div class="empty-state"><div class="es-icon">💬</div><p>No conversations found</p></div>';
+}
+
+function filterChats(){renderChatList()}
+
+function openGroup(gid){
+  activeGroupId=gid;
+  setView('chat');
+  renderChatList();
+  renderSidebarChannels();
+  const group=db.groups.find(g=>g.id===gid);
+  if(!group)return;
+  const area=document.getElementById('chatWindowArea');
+  area.innerHTML=`
+    <div class="chat-header">
+      <div class="ch-avatar" style="background:linear-gradient(135deg,var(--accent),var(--accent2))">${group.name.charAt(0)}</div>
+      <div class="ch-info"><div class="ch-name">${group.name}</div><div class="ch-sub">${group.description||''}</div></div>
+      <div class="ch-members">${group.members.length} members</div>
+    </div>
+    <div class="messages-wrap" id="msgWrap">
+      <div class="section-divider"><span>Today</span></div>
+      ${(db.messages[gid]||[]).map(m=>renderMsg(m)).join('')}
+    </div>
+    <div class="rec-indicator" id="recIndicator">
+      <div class="rec-dot"></div>
+      <span id="recTimer">Recording 0:00 — Release to stop</span>
+    </div>
+    <div class="chat-input-area">
+      <button class="input-action-btn" id="voiceBtn" title="Hold to record voice" onmousedown="startRecording()" onmouseup="stopRecording()" ontouchstart="startRecording(event)" ontouchend="stopRecording()">🎙️</button>
+      <button class="input-action-btn" title="Send image" onclick="document.getElementById('chatImageInput').click()">🖼️</button>
+      <textarea id="msgInput" placeholder="Message ${group.name}... (use @name to mention)" rows="1"
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"
+        oninput="this.style.height='40px';this.style.height=Math.min(this.scrollHeight,110)+'px'"></textarea>
+      <button class="send-btn" onclick="sendMessage()">➤</button>
+    </div>`;
+  scrollBot('msgWrap');
+}
+
+function renderMsg(m){
+  const isOwn=m.userId===currentUser.id;
+  const user=db.users.find(u=>u.id===m.userId);
+  const avH=user?.avatar?`<img src="${user.avatar}" style="width:100%;height:100%;object-fit:cover">`:(user?.name.charAt(0)||'?');
+  let content='';
+  if(m.type==='voice'){
+    const bars=Array.from({length:18},(_,i)=>`<div class="voice-bar" style="height:${4+Math.sin(i*0.8+m.id)*8+8}px"></div>`).join('');
+    content=`<div class="msg-voice"><div class="voice-play">▶</div><div class="voice-waveform">${bars}</div><div class="voice-dur">${m.duration||'0:00'}</div></div>`;
+  } else if(m.type==='image'){
+    content=`<div class="msg-image"><img src="${m.imageData}" alt="image" onclick="openImageFull('${m.imageData}')"></div>`;
+  } else {
+    content=`<div class="msg-bubble">${highlightMentions(esc(m.text))}</div>`;
+  }
+  return`<div class="msg-row ${isOwn?'own':''}">
+    <div class="msg-avatar" style="background:linear-gradient(135deg,var(--accent),var(--accent2))">${avH}</div>
+    <div class="msg-content">
+      <div class="msg-meta"><span class="msg-name">${esc(m.userName)}</span><span class="msg-time">${formatTime(m.time)}</span></div>
+      ${content}
+    </div>
+  </div>`;
+}
+
+function highlightMentions(text){
+  return text.replace(/@(\w[\w\s]*?)(?=\s|$|[,\.!?])/g,(match,name)=>{
+    const found=db.users.find(u=>u.name.toLowerCase().startsWith(name.toLowerCase()));
+    return found?`<span class="msg-mention">@${found.name}</span>`:match;
+  });
+}
+
+function sendMessage(){
+  const input=document.getElementById('msgInput');
+  const text=input?.value.trim();
+  if(!text||!activeGroupId)return;
+  const msg={id:db.nextId++,userId:currentUser.id,userName:currentUser.name,text,type:'text',time:new Date().toISOString()};
+  pushMsg(activeGroupId,msg);
+  input.value='';input.style.height='40px';
+  // Check mentions
+  checkMentions(text,activeGroupId);
+}
+
+function pushMsg(gid,msg){
+  if(!db.messages[gid])db.messages[gid]=[];
+  db.messages[gid].push(msg);
+  const wrap=document.getElementById('msgWrap');
+  if(wrap){
+    const el=document.createElement('div');
+    el.innerHTML=renderMsg(msg);
+    wrap.appendChild(el.firstElementChild);
+    scrollBot('msgWrap');
+  }
+  renderChatList();renderSidebarChannels();
+}
+
+function checkMentions(text,gid){
+  const group=db.groups.find(g=>g.id===gid);
+  if(!group)return;
+  group.members.forEach(uid=>{
+    if(uid===currentUser.id)return;
+    const u=db.users.find(x=>x.id===uid);
+    if(u&&text.toLowerCase().includes('@'+u.name.toLowerCase().split(' ')[0].toLowerCase())){
+      addNotif(`${currentUser.name} mentioned you in ${group.name}: "${text.substring(0,40)}..."`, 'Mention');
+    }
+  });
+}
+
+// ── CREATE GROUP
+function openCreateGroupModal(){
+  const c=document.getElementById('memberCheckboxes');
+  c.innerHTML=db.users.map(u=>`
+    <label class="check-row">
+      <input type="checkbox" value="${u.id}" ${u.id===currentUser.id?'checked disabled':''}>
+      <span>${u.name} <span style="color:var(--text3);font-size:11px">(${ROLE_LABELS[u.role]||u.role})</span></span>
+    </label>`).join('');
+  document.getElementById('newGroupName').value='';
+  document.getElementById('newGroupDesc').value='';
+  openModal('createGroupModal');
+}
+
+function createGroup(){
+  const name=document.getElementById('newGroupName').value.trim();
+  if(!name){showToast('Please enter a group name');return}
+  const checks=document.querySelectorAll('#memberCheckboxes input:checked');
+  const members=Array.from(checks).map(c=>parseInt(c.value));
+  if(!members.includes(currentUser.id))members.push(currentUser.id);
+  const group={id:'g-'+db.nextId++,name,description:document.getElementById('newGroupDesc').value.trim(),members,role:null,createdBy:currentUser.id,createdAt:new Date().toISOString()};
+  db.groups.push(group);
+  closeModal('createGroupModal');
+  showToast('Group "'+name+'" created!');
+  addNotif('You created group "'+name+'"','Group');
+  updateUI();
+  openGroup(group.id);
+}
+
+// ══════════════════════════════════════
+//  VOICE RECORDING
+// ══════════════════════════════════════
+async function startRecording(e){
+  if(e){e.preventDefault()}
+  if(!activeGroupId)return;
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    audioChunks=[];recordingSeconds=0;
+    mediaRecorder=new MediaRecorder(stream);
+    mediaRecorder.ondataavailable=ev=>{if(ev.data.size>0)audioChunks.push(ev.data)};
+    mediaRecorder.start(100);
+    const btn=document.getElementById('voiceBtn');
+    if(btn)btn.classList.add('recording');
+    const ind=document.getElementById('recIndicator');
+    if(ind)ind.classList.add('active');
+    recordingTimer=setInterval(()=>{
+      recordingSeconds++;
+      const el=document.getElementById('recTimer');
+      if(el)el.textContent=`Recording ${fmtDur(recordingSeconds)} — Release to stop`;
+    },1000);
+  } catch(err){
+    showToast('Microphone access denied');
+  }
+}
+
+function stopRecording(){
+  if(!mediaRecorder||mediaRecorder.state==='inactive')return;
+  clearInterval(recordingTimer);
+  const dur=recordingSeconds;
+  mediaRecorder.stop();
+  mediaRecorder.stream.getTracks().forEach(t=>t.stop());
+  const btn=document.getElementById('voiceBtn');
+  if(btn)btn.classList.remove('recording');
+  const ind=document.getElementById('recIndicator');
+  if(ind)ind.classList.remove('active');
+  mediaRecorder.onstop=()=>{
+    pendingVoiceBlob=new Blob(audioChunks,{type:'audio/webm'});
+    // Show confirmation modal
+    document.getElementById('voiceDuration').textContent=fmtDur(dur);
+    document.getElementById('confirmDur').textContent=fmtDur(dur);
+    // Random waveform for preview
+    const wf=document.getElementById('confirmWaveform');
+    wf.innerHTML=Array.from({length:20},(_,i)=>`<div class="voice-bar" style="height:${4+Math.sin(i*0.9)*9+9}px"></div>`).join('');
+    buildPinInputs('voicePinWrap','voicePin');
+    document.getElementById('voicePinError').style.display='none';
+    openModal('voiceConfirmModal');
+  };
+}
+
+function cancelVoice(){pendingVoiceBlob=null;closeModal('voiceConfirmModal')}
+
+function confirmSendVoice(){
+  const pin=getPinValue('voicePin');
+  const err=document.getElementById('voicePinError');
+  if(pin!==currentUser.pin){showErr(err,'Incorrect PIN. Please try again.');return}
+  err.style.display='none';
+  const dur=document.getElementById('voiceDuration').textContent;
+  const msg={id:db.nextId++,userId:currentUser.id,userName:currentUser.name,type:'voice',duration:dur,time:new Date().toISOString()};
+  pushMsg(activeGroupId,msg);
+  pendingVoiceBlob=null;
+  closeModal('voiceConfirmModal');
+  showToast('Voice message sent!');
+}
+
+function fmtDur(s){return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
+
+// ══════════════════════════════════════
+//  IMAGE SEND
+// ══════════════════════════════════════
+function onChatImageSelected(event){
+  const file=event.target.files[0];
+  if(!file)return;
+  if(!activeGroupId){showToast('Please open a chat first');event.target.value='';return}
+  const reader=new FileReader();
+  reader.onload=e=>{
+    pendingImageDataUrl=e.target.result;
+    document.getElementById('imgPreview').src=pendingImageDataUrl;
+    buildPinInputs('imgPinWrap','imgPin');
+    document.getElementById('imgPinError').style.display='none';
+    openModal('imageConfirmModal');
+  };
+  reader.readAsDataURL(file);
+  event.target.value='';
+}
+
+function confirmSendImage(){
+  const pin=getPinValue('imgPin');
+  const err=document.getElementById('imgPinError');
+  if(pin!==currentUser.pin){showErr(err,'Incorrect PIN. Please try again.');return}
+  err.style.display='none';
+  const msg={id:db.nextId++,userId:currentUser.id,userName:currentUser.name,type:'image',imageData:pendingImageDataUrl,time:new Date().toISOString()};
+  pushMsg(activeGroupId,msg);
+  pendingImageDataUrl=null;
+  closeModal('imageConfirmModal');
+  showToast('Image sent!');
+}
+
+function openImageFull(src){
+  const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:300;cursor:pointer';
+  ov.innerHTML=`<img src="${src}" style="max-width:90vw;max-height:90vh;border-radius:12px">`;
+  ov.onclick=()=>document.body.removeChild(ov);
+  document.body.appendChild(ov);
+}
+
+// ══════════════════════════════════════
+//  PROFILE
+// ══════════════════════════════════════
+function renderProfile(){
+  if(!currentUser)return;
+  const u=currentUser;
+  document.getElementById('profileName').textContent=u.name;
+  document.getElementById('profileEmail').textContent=u.email;
+  document.getElementById('profileUsername').textContent='@'+u.username;
+  const dMap={admin:'Administration',super:'Platform',manager:'Management',employee:'Engineering',support:'IT Department',guest:'External',hr:'Human Resources'};
+  document.getElementById('profileDept').textContent=dMap[u.role]||'General';
+  const badge=document.getElementById('profileRoleBadge');
+  badge.textContent=ROLE_EMOJI[u.role]+' '+(ROLE_LABELS[u.role]||u.role);
+  badge.className='profile-role-badge '+(ROLE_COLORS[u.role]||'');
+  document.getElementById('bioInput').value=u.bio||'';
+  document.getElementById('displayNameInput').value=u.name;
+  const av=document.getElementById('profileAvatarContent');
+  av.innerHTML=u.avatar?`<img src="${u.avatar}" style="width:100%;height:100%;object-fit:cover">`:u.name.charAt(0);
+}
+
+function uploadAvatar(event){
+  const file=event.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    currentUser.avatar=e.target.result;
+    renderProfile();updateUI();
+    showToast('Profile picture updated!');
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveProfile(){
+  const name=document.getElementById('displayNameInput').value.trim();
+  const bio=document.getElementById('bioInput').value.trim();
+  if(name)currentUser.name=name;
+  currentUser.bio=bio;
+  renderProfile();updateUI();
+  showToast('Profile saved!');
+}
+
+// ── CHANGE PIN
+function openChangePinModal(){
+  changePinEmailVerified=false;
+  document.getElementById('changePinEmail').value='';
+  document.getElementById('changePinStep2').style.display='none';
+  document.getElementById('changePinBtn').textContent='Verify Email →';
+  document.getElementById('changePinError').style.display='none';
+  openModal('changePinModal');
+}
+
+function handleChangePinStep(){
+  if(!changePinEmailVerified){
+    const email=document.getElementById('changePinEmail').value.trim();
+    const err=document.getElementById('changePinError');
+    if(!email){showErr(err,'Please enter your email.');return}
+    if(email.toLowerCase()!==currentUser.email.toLowerCase()){showErr(err,'Email does not match your account.');return}
+    changePinEmailVerified=true;
+    err.style.display='none';
+    document.getElementById('changePinStep2').style.display='block';
+    document.getElementById('changePinBtn').textContent='Save New PIN';
+    document.getElementById('newPinInput').value='';
+    document.getElementById('confirmNewPin').value='';
+  } else {
+    const newPin=document.getElementById('newPinInput').value.trim();
+    const confirmPin=document.getElementById('confirmNewPin').value.trim();
+    const err=document.getElementById('changePinError');
+    if(!/^\d{4}$/.test(newPin)){showErr(err,'PIN must be exactly 4 digits.');return}
+    if(newPin!==confirmPin){showErr(err,'PINs do not match.');return}
+    currentUser.pin=newPin;
+    closeModal('changePinModal');
+    showToast('PIN changed successfully!');
+  }
+}
+
+// ══════════════════════════════════════
+//  TICKETS
+// ══════════════════════════════════════
+function renderTickets(){
+  const tbody=document.getElementById('ticketsBody');
+  if(!tbody||!currentUser)return;
+  const canAll=['admin','super','manager','support','hr'].includes(currentUser.role);
+  const tickets=canAll?db.tickets:db.tickets.filter(t=>t.createdBy===currentUser.id||t.assignedTo===currentUser.id);
+  if(!tickets.length){tbody.innerHTML=`<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--text3)">No tickets found</td></tr>`;return}
+  tbody.innerHTML=tickets.map(t=>{
+    const assignee=db.users.find(u=>u.id===t.assignedTo);
+    return`<tr class="ticket-row" onclick="openTicket('${t.id}')">
+      <td style="font-family:'Syne',sans-serif;font-weight:600;color:var(--accent)">${t.id}</td>
+      <td><div style="font-weight:500">${esc(t.subject)}</div><div style="font-size:11px;color:var(--text3)">${t.category}</div></td>
+      <td><span class="pill ${t.priority}">${t.priority.charAt(0).toUpperCase()+t.priority.slice(1)}</span></td>
+      <td><span class="pill ${t.status}">${t.status==='inprogress'?'In Progress':t.status.charAt(0).toUpperCase()+t.status.slice(1)}</span></td>
+      <td>${assignee?assignee.name:'—'}</td>
+      <td style="color:var(--text2);font-size:12px">${formatDate(t.created)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function openNewTicketModal(){
+  document.getElementById('ticketSubject').value='';
+  document.getElementById('ticketDesc').value='';
+  openModal('newTicketModal');
+}
+
+function createTicket(){
+  const subject=document.getElementById('ticketSubject').value.trim();
+  const desc=document.getElementById('ticketDesc').value.trim();
+  if(!subject){showToast('Please enter a subject');return}
+  const tid='T-'+String(db.tickets.length+1).padStart(3,'0');
+  const ticket={id:tid,subject,description:desc,priority:document.getElementById('ticketPriority').value,category:document.getElementById('ticketCategory').value,status:'open',createdBy:currentUser.id,assignedTo:db.users.find(u=>u.role==='support')?.id||db.users.find(u=>u.role==='admin')?.id||currentUser.id,created:new Date().toISOString()};
+  db.tickets.unshift(ticket);
+  db.ticketMessages[tid]=[{userId:currentUser.id,text:desc||'Ticket submitted.',time:new Date().toISOString()}];
+  closeModal('newTicketModal');
+  showToast('Ticket '+tid+' submitted!');
+  addNotif('New ticket '+tid+': "'+subject+'"','Ticket');
+  renderTickets();updateUI();
+}
+
+function openTicket(tid){
+  activeTicketId=tid;
+  const ticket=db.tickets.find(t=>t.id===tid);
+  if(!ticket)return;
+  document.getElementById('ticketListView').style.display='none';
+  document.getElementById('ticketDetailView').classList.add('active');
+  document.getElementById('tdTitle').textContent=ticket.subject;
+  document.getElementById('tdMeta').textContent=ticket.id+' · '+ticket.category+' · '+formatDate(ticket.created);
+  document.getElementById('tdStatus').value=ticket.status;
+  document.getElementById('tdPriority').value=ticket.priority;
+  const creator=db.users.find(u=>u.id===ticket.createdBy);
+  document.getElementById('tdCreator').textContent=creator?creator.name:'Unknown';
+  document.getElementById('tdAssigned').innerHTML=db.users.map(u=>`<option value="${u.id}" ${u.id===ticket.assignedTo?'selected':''}>${u.name}</option>`).join('');
+  renderTicketMessages();
+}
+
+function renderTicketMessages(){
+  const wrap=document.getElementById('ticketMessages');
+  const msgs=db.ticketMessages[activeTicketId]||[];
+  wrap.innerHTML='';
+  msgs.forEach(m=>{
+    const isOwn=m.userId===currentUser.id;
+    const user=db.users.find(u=>u.id===m.userId);
+    const avH=user?.avatar?`<img src="${user.avatar}" style="width:100%;height:100%;object-fit:cover">`:(user?.name.charAt(0)||'?');
+    const el=document.createElement('div');
+    el.className='msg-row '+(isOwn?'own':'');
+    el.innerHTML=`<div class="msg-avatar" style="background:linear-gradient(135deg,var(--accent),var(--accent2))">${avH}</div>
+      <div class="msg-content"><div class="msg-meta"><span class="msg-name">${esc(user?.name||'Unknown')}</span><span class="msg-time">${formatTime(m.time)}</span></div>
+      <div class="msg-bubble">${esc(m.text)}</div></div>`;
+    wrap.appendChild(el);
+  });
+  scrollBot('ticketMessages');
+}
+
+function sendTicketMsg(){
+  const input=document.getElementById('ticketInput');
+  const text=input?.value.trim();
+  if(!text||!activeTicketId)return;
+  if(!db.ticketMessages[activeTicketId])db.ticketMessages[activeTicketId]=[];
+  db.ticketMessages[activeTicketId].push({userId:currentUser.id,text,time:new Date().toISOString()});
+  input.value='';
+  renderTicketMessages();
+  const ticket=db.tickets.find(t=>t.id===activeTicketId);
+  if(ticket&&ticket.status==='open'){ticket.status='inprogress';document.getElementById('tdStatus').value='inprogress'}
+}
+
+function closeTicketDetail(){
+  activeTicketId=null;
+  document.getElementById('ticketListView').style.display='flex';
+  document.getElementById('ticketDetailView').classList.remove('active');
+  renderTickets();
+}
+
+function updateTicketStatus(){const t=db.tickets.find(t=>t.id===activeTicketId);if(t)t.status=document.getElementById('tdStatus').value}
+function updateTicketAssign(){const t=db.tickets.find(t=>t.id===activeTicketId);if(t)t.assignedTo=parseInt(document.getElementById('tdAssigned').value)}
+
+// ══════════════════════════════════════
+//  NOTIFICATIONS
+// ══════════════════════════════════════
+function addNotif(text,type){
+  notifications.unshift({id:db.nextId++,text,type,time:new Date().toISOString(),read:false});
+  renderNotifs();
+}
+
+function renderNotifs(){
+  const unread=notifications.filter(n=>!n.read).length;
+  const badge=document.getElementById('notifBadge');
+  if(unread>0){badge.textContent=unread>9?'9+':unread;badge.style.display='flex'}else{badge.style.display='none'}
+  const list=document.getElementById('notifList');
+  if(!list)return;
+  if(!notifications.length){list.innerHTML='<div class="empty-state" style="padding:24px"><div class="es-icon">🔔</div><p>No notifications</p></div>';return}
+  list.innerHTML=notifications.slice(0,15).map(n=>`
+    <div class="notif-item ${n.read?'':'unread'}" onclick="markNotifRead(${n.id})">
+      <div class="notif-dot ${n.read?'read':''}"></div>
+      <div><div class="notif-text">${esc(n.text)}</div><div class="notif-time">${formatTime(n.time)} · ${n.type}</div></div>
+    </div>`).join('');
+}
+
+function markNotifRead(id){
+  const n=notifications.find(x=>x.id===id);
+  if(n)n.read=true;
+  renderNotifs();
+}
+
+function clearNotifs(){notifications=[];renderNotifs()}
+
+function toggleNotifPanel(){
+  const panel=document.getElementById('notifPanel');
+  const isOpen=panel.classList.toggle('open');
+  if(isOpen){notifications.forEach(n=>n.read=true);renderNotifs()}
+}
+
+function closeNotifPanel(){document.getElementById('notifPanel')?.classList.remove('open')}
+
+// ══════════════════════════════════════
+//  PIN INPUTS (custom 4-digit)
+// ══════════════════════════════════════
+function buildPinInputs(containerId, name){
+  const c=document.getElementById(containerId);
+  c.innerHTML=Array.from({length:4},(_,i)=>`
+    <input class="pin-digit" type="password" maxlength="1" inputmode="numeric" id="${name}_${i}"
+      oninput="pinAutoTab('${name}',${i})" onkeydown="pinBackspace(event,'${name}',${i})">`).join('');
+}
+
+function pinAutoTab(name,i){
+  const el=document.getElementById(`${name}_${i}`);
+  if(el.value&&i<3)document.getElementById(`${name}_${i+1}`)?.focus();
+}
+
+function pinBackspace(e,name,i){
+  if(e.key==='Backspace'&&!document.getElementById(`${name}_${i}`).value&&i>0)
+    document.getElementById(`${name}_${i-1}`)?.focus();
+}
+
+function getPinValue(name){
+  return Array.from({length:4},(_,i)=>document.getElementById(`${name}_${i}`)?.value||'').join('');
+}
+
+// ══════════════════════════════════════
+//  MODALS
+// ══════════════════════════════════════
+function openModal(id){document.getElementById(id).classList.add('active')}
+function closeModal(id){document.getElementById(id).classList.remove('active')}
+
+// ══════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════
+function scrollBot(id){const el=document.getElementById(id);if(el)setTimeout(()=>el.scrollTop=el.scrollHeight,60)}
+
+function formatTime(iso){
+  if(!iso)return'';
+  const d=new Date(iso),now=new Date();
+  if(d.toDateString()===now.toDateString())return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  return d.toLocaleDateString([],{month:'short',day:'numeric'});
+}
+
+function formatDate(iso){
+  if(!iso)return'';
+  return new Date(iso).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
+}
+
+function esc(str){
+  const d=document.createElement('div');
+  d.appendChild(document.createTextNode(str||''));
+  return d.innerHTML;
+}
+
+let toastTimer=null;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.opacity='1';
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.style.opacity='0',2800);
+}
+
+// Close modal on overlay click
+document.addEventListener('click',e=>{
+  if(e.target.classList.contains('modal-overlay'))e.target.classList.remove('active');
+  if(!e.target.closest('#notifPanel')&&!e.target.closest('#notifBtn'))closeNotifPanel();
+});
+
+// ══════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════
+initDefaultGroups();
+</script>
+</body>
+</html>
