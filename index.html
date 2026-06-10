@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CompanyCon by Yule — Company Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+     AUTH SCREEN
+<div id="authScreen">
+  <!-- LOGIN -->
+  <div class="auth-card" id="loginCard">
+    <div class="auth-logo"><div class="logo-icon">💬</div><span>CompanyCon</span></div>
+    <div class="auth-title">Welcome back</div>
+    <div class="auth-sub">Sign in to your workspace</div>
+    <div class="form-group"><label>Username</label><input type="text" id="loginUser" placeholder="Enter username" autocomplete="off"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="loginPass" placeholder="Enter password"></div>
+    <div class="form-group">
+      <label>Role</label>
+      <select id="loginRole">
+        <option value="admin">Administrator (Admin)</option>
+        <option value="super">Superuser / Moderator</option>
+        <option value="manager">Manager / Team Leader</option>
+        <option value="employee">Employee / Staff / User</option>
+        <option value="support">Support / IT Support</option>
+        <option value="guest">Guest / External Collaborator</option>
+        <option value="hr">HR / Admin Assistant</option>
+      </select>
+    </div>
+    <div class="err-msg" id="loginError"></div>
+    <button class="btn-primary" onclick="doLogin()">Sign In →</button>
+    <div class="auth-switch">Don't have an account? <a onclick="showSignup()">Sign Up</a></div>
+  </div>
+
+  <!-- SIGNUP -->
+  <div class="auth-card" id="signupCard" style="display:none">
+    <div class="auth-logo"><div class="logo-icon">💬</div><span>CompanyCon</span></div>
+    <div class="auth-title">Create account</div>
+    <div class="auth-sub">Join your company workspace</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Full Name</label><input type="text" id="signupName" placeholder="Your full name"></div>
+      <div class="form-group"><label>Username</label><input type="text" id="signupUser" placeholder="Choose username" autocomplete="off"></div>
+    </div>
+    <div class="form-group">
+      <label>Create Your Email <span style="font-size:10px;color:var(--text3);text-transform:none;letter-spacing:0">(format: yourname@company.com)</span></label>
+      <input type="email" id="signupEmail" placeholder="yourname@company.com">
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Password</label><input type="password" id="signupPass" placeholder="Min. 6 characters"></div>
+      <div class="form-group">
+        <label>PIN <span style="font-size:10px;color:var(--text3);text-transform:none;letter-spacing:0">(4 digits)</span></label>
+        <input type="password" id="signupPin" placeholder="e.g. 1234" maxlength="4" pattern="[0-9]{4}" inputmode="numeric">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Role</label>
+      <select id="signupRole">
+        <option value="employee">Employee / Staff / User</option>
+        <option value="admin">Administrator (Admin)</option>
+        <option value="super">Superuser / Moderator</option>
+        <option value="manager">Manager / Team Leader</option>
+        <option value="support">Support / IT Support</option>
+        <option value="guest">Guest / External Collaborator</option>
+        <option value="hr">HR / Admin Assistant</option>
+      </select>
+    </div>
+    <div class="err-msg" id="signupError"></div>
+    <button class="btn-primary" onclick="doSignup()">Create Account →</button>
+    <div class="auth-switch">Already have an account? <a onclick="showLogin()">Sign In</a></div>
+  </div>
+</div>
+     APP SCREEN
+<div id="appScreen">
+  <div class="topnav">
+    <div class="logo"><div class="li">💬</div> NexusWork</div>
+    <div class="spacer"></div>
+    <button class="nav-btn active" id="navDashboard" onclick="setView('dashboard')">📊 Dashboard</button>
+    <button class="nav-btn" id="navChat" onclick="setView('chat')">💬 Chat</button>
+    <button class="nav-btn" id="navTickets" onclick="setView('tickets')">🎫 Tickets</button>
+    <!-- NOTIF -->
+    <div class="notif-btn" id="notifBtn" onclick="toggleNotifPanel()">
+      🔔
+      <div class="notif-badge" id="notifBadge" style="display:none">0</div>
+    </div>
+    <div class="user-chip" onclick="setView('profile')">
+      <div class="avatar-sm" id="topAvatar"></div>
+      <span id="topName"></span>
+    </div>
+  </div>
+
+  <!-- NOTIF PANEL -->
+  <div class="notif-panel" id="notifPanel">
+    <div class="notif-panel-header">
+      <h4>🔔 Notifications</h4>
+      <span class="notif-clear" onclick="clearNotifs()">Clear all</span>
+    </div>
+    <div class="notif-list" id="notifList"></div>
+  </div>
+
+  <div class="app-body">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-profile" onclick="setView('profile')">
+        <div class="avatar-md" id="sideAvatar"></div>
+        <div class="profile-info">
+          <div class="pname" id="sideName"></div>
+          <div class="prole" id="sideRole"></div>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Navigation</div>
+        <div class="sidebar-item active" id="si-dashboard" onclick="setView('dashboard')"><span class="sicon">📊</span> Dashboard</div>
+        <div class="sidebar-item" id="si-profile" onclick="setView('profile')"><span class="sicon">👤</span> My Profile</div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Channels</div>
+        <div class="sidebar-item" id="si-chat" onclick="setView('chat')"><span class="sicon">💬</span> Messages</div>
+        <div class="sidebar-item" id="si-tickets" onclick="setView('tickets')"><span class="sicon">🎫</span> Tickets</div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Group Channels</div>
+        <div id="sidebarChannels"></div>
+      </div>
+      <div class="sidebar-footer">
+        <div class="logout-btn" onclick="doLogout()">🚪 Sign Out</div>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+
+      <!-- DASHBOARD -->
+      <div class="view active" id="view-dashboard">
+        <div class="dash-wrap">
+          <div class="dash-header">
+            <h2 id="dashGreet">Good morning!</h2>
+            <p>Here's what's happening in your workspace today.</p>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-label">Team Members</div><div class="stat-value" id="statMembers">0</div><div class="stat-sub">Active users</div></div>
+            <div class="stat-card"><div class="stat-label">Open Tickets</div><div class="stat-value" id="statTickets">0</div><div class="stat-sub">Awaiting resolution</div></div>
+            <div class="stat-card"><div class="stat-label">Group Chats</div><div class="stat-value" id="statChats">0</div><div class="stat-sub">Active channels</div></div>
+            <div class="stat-card"><div class="stat-label">Your Role</div><div class="stat-value" style="font-size:17px" id="statRole">—</div><div class="stat-sub">Access level</div></div>
+          </div>
+          <div class="dash-grid">
+            <div class="dash-card"><h4>Recent Activity</h4><div id="activityFeed"></div></div>
+            <div class="dash-card"><h4>Team Members</h4><div id="teamList"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAT -->
+      <div class="view" id="view-chat">
+        <div class="chat-layout">
+          <div class="chat-list">
+            <div class="chat-list-header">
+              <h3>Messages</h3>
+              <button class="icon-btn" title="New Group" onclick="openCreateGroupModal()">＋</button>
+            </div>
+            <div class="chat-search"><input type="text" placeholder="🔍 Search chats..." id="chatSearchInput" oninput="filterChats()"></div>
+            <div class="chat-list-items" id="chatListItems"></div>
+          </div>
+          <div class="chat-window" id="chatWindowArea">
+            <div class="chat-placeholder">
+              <div class="cp-icon">💬</div>
+              <h3>Select a conversation</h3>
+              <p>Choose a group or channel to start chatting</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROFILE -->
+      <div class="view" id="view-profile">
+        <div class="profile-view">
+          <div class="profile-card">
+            <div class="profile-banner"></div>
+            <div class="profile-avatar-wrap">
+              <div class="profile-avatar" onclick="document.getElementById('avatarInput').click()">
+                <div id="profileAvatarContent"></div>
+                <div class="avatar-overlay">📷</div>
+              </div>
+              <input type="file" id="avatarInput" accept="image/*" onchange="uploadAvatar(event)">
+            </div>
+            <div class="profile-body">
+              <div class="profile-name" id="profileName"></div>
+              <div class="profile-role-badge" id="profileRoleBadge"></div>
+              <div class="profile-info-rows">
+                <div class="pinfo-row"><span class="pinfo-icon">📧</span><div><div class="pinfo-label">Email</div><div class="pinfo-val" id="profileEmail"></div></div></div>
+                <div class="pinfo-row"><span class="pinfo-icon">🏷️</span><div><div class="pinfo-label">Username</div><div class="pinfo-val" id="profileUsername"></div></div></div>
+                <div class="pinfo-row"><span class="pinfo-icon">🏢</span><div><div class="pinfo-label">Department</div><div class="pinfo-val" id="profileDept"></div></div></div>
+              </div>
+              <div class="bio-section">
+                <label>Bio</label>
+                <textarea id="bioInput" placeholder="Write something about yourself..."></textarea>
+              </div>
+              <div class="form-group"><label>Display Name</label><input type="text" id="displayNameInput" placeholder="Your display name"></div>
+              <div class="profile-actions">
+                <button class="btn-save" onclick="saveProfile()">💾 Save Changes</button>
+                <button class="btn-outline" onclick="openChangePinModal()">🔐 Change PIN</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TICKETS -->
+      <div class="view" id="view-tickets">
+        <div id="ticketListView" style="display:flex;flex-direction:column;flex:1;overflow:hidden">
+          <div class="tickets-wrap">
+            <div class="tickets-header">
+              <h2>🎫 Support Tickets</h2>
+              <button class="btn-new-ticket" onclick="openNewTicketModal()">＋ New Ticket</button>
+            </div>
+            <div class="tickets-table">
+              <table>
+                <thead><tr><th>#</th><th>Subject</th><th>Priority</th><th>Status</th><th>Assigned To</th><th>Created</th></tr></thead>
+                <tbody id="ticketsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="ticket-detail" id="ticketDetailView">
+          <div class="td-header">
+            <button class="td-back" onclick="closeTicketDetail()">← Back</button>
+            <div class="td-info"><h3 id="tdTitle"></h3><div class="td-meta" id="tdMeta"></div></div>
+          </div>
+          <div class="td-body">
+            <div class="td-chat">
+              <div class="messages-wrap" id="ticketMessages"></div>
+              <div class="chat-input-area">
+                <textarea id="ticketInput" placeholder="Reply to ticket..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendTicketMsg()}"></textarea>
+                <button class="send-btn" onclick="sendTicketMsg()">➤</button>
+              </div>
+            </div>
+            <div class="td-sidebar">
+              <h4>Ticket Details</h4>
+              <div class="td-field"><label>Status</label><select id="tdStatus" onchange="updateTicketStatus()"><option value="open">Open</option><option value="inprogress">In Progress</option><option value="closed">Closed</option></select></div>
+              <div class="td-field"><label>Priority</label><select id="tdPriority"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div>
+              <div class="td-field"><label>Assigned To</label><select id="tdAssigned" onchange="updateTicketAssign()"></select></div>
+              <div class="td-field" style="margin-top:18px"><div class="pinfo-label" style="margin-bottom:6px">Created By</div><div id="tdCreator" style="font-size:13px"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /main -->
+  </div><!-- /app-body -->
+</div><!-- /appScreen -->
+
+     MODALS
+<!-- Create Group -->
+<div class="modal-overlay" id="createGroupModal">
+  <div class="modal">
+    <h3>Create Group Chat</h3>
+    <div class="modal-sub">Set up a new conversation channel</div>
+    <div class="form-group"><label>Group Name</label><input type="text" id="newGroupName" placeholder="e.g. Project Alpha Team"></div>
+    <div class="form-group"><label>Description (optional)</label><input type="text" id="newGroupDesc" placeholder="What's this group about?"></div>
+    <div class="form-group">
+      <label>Add Members</label>
+      <div id="memberCheckboxes" style="max-height:170px;overflow-y:auto;padding:8px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm)"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('createGroupModal')">Cancel</button>
+      <button class="btn-primary" style="width:auto;padding:8px 18px" onclick="createGroup()">Create Group</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Ticket -->
+<div class="modal-overlay" id="newTicketModal">
+  <div class="modal">
+    <h3>New Support Ticket</h3>
+    <div class="modal-sub">Describe the issue and we'll get it resolved</div>
+    <div class="form-group"><label>Subject</label><input type="text" id="ticketSubject" placeholder="Brief description of the issue"></div>
+    <div class="form-group"><label>Description</label><textarea style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;padding:9px 11px;outline:none;resize:none;height:85px" id="ticketDesc" placeholder="Explain in detail..."></textarea></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group"><label>Priority</label><select id="ticketPriority"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div>
+      <div class="form-group"><label>Category</label><select id="ticketCategory"><option>Technical</option><option>HR</option><option>General</option><option>IT Support</option><option>Finance</option></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('newTicketModal')">Cancel</button>
+      <button class="btn-primary" style="width:auto;padding:8px 18px" onclick="createTicket()">Submit Ticket</button>
+    </div>
+  </div>
+</div>
+
+<!-- Voice Confirm -->
+<div class="modal-overlay" id="voiceConfirmModal">
+  <div class="modal" style="text-align:center">
+    <div style="font-size:40px;margin-bottom:12px">🎙️</div>
+    <h3>Send Voice Message?</h3>
+    <div class="modal-sub">Duration: <span id="voiceDuration">0:00</span></div>
+    <div style="display:flex;gap:8px;justify-content:center;align-items:center;padding:12px 0">
+      <div class="msg-voice" style="display:inline-flex;min-width:180px">
+        <div class="voice-play">▶</div>
+        <div class="voice-waveform" id="confirmWaveform"></div>
+        <div class="voice-dur" id="confirmDur">0:00</div>
+      </div>
+    </div>
+    <div class="form-group" style="text-align:left">
+      <label>Enter your PIN to confirm</label>
+      <div class="pin-input-wrap" id="voicePinWrap"></div>
+    </div>
+    <div class="err-msg" id="voicePinError"></div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="cancelVoice()">Discard</button>
+      <button class="btn-primary" style="width:auto;padding:8px 18px" onclick="confirmSendVoice()">Send 🎙️</button>
+    </div>
+  </div>
+</div>
+
+<!-- Image Confirm -->
+<div class="modal-overlay" id="imageConfirmModal">
+  <div class="modal" style="text-align:center">
+    <div style="font-size:36px;margin-bottom:10px">🖼️</div>
+    <h3>Send Image?</h3>
+    <div class="modal-sub">Preview of the image you're sending</div>
+    <img id="imgPreview" src="" alt="preview" style="max-width:100%;max-height:200px;border-radius:10px;border:1px solid var(--border);margin-bottom:14px">
+    <div class="form-group" style="text-align:left">
+      <label>Enter your PIN to confirm</label>
+      <div class="pin-input-wrap" id="imgPinWrap"></div>
+    </div>
+    <div class="err-msg" id="imgPinError"></div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('imageConfirmModal')">Cancel</button>
+      <button class="btn-primary" style="width:auto;padding:8px 18px" onclick="confirmSendImage()">Send 🖼️</button>
+    </div>
+  </div>
+</div>
+
+<!-- Change PIN -->
+<div class="modal-overlay" id="changePinModal">
+  <div class="modal">
+    <h3>🔐 Change PIN</h3>
+    <div class="modal-sub">Verify your email first, then set a new PIN</div>
+    <div class="form-group"><label>Your Email Address</label><input type="email" id="changePinEmail" placeholder="Enter your registered email"></div>
+    <div class="err-msg" id="changePinError"></div>
+    <div id="changePinStep2" style="display:none">
+      <div class="form-group"><label>New PIN (4 digits)</label><input type="password" id="newPinInput" placeholder="Enter new 4-digit PIN" maxlength="4" inputmode="numeric"></div>
+      <div class="form-group"><label>Confirm New PIN</label><input type="password" id="confirmNewPin" placeholder="Re-enter new PIN" maxlength="4" inputmode="numeric"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('changePinModal')">Cancel</button>
+      <button class="btn-primary" style="width:auto;padding:8px 18px" id="changePinBtn" onclick="handleChangePinStep()">Verify Email →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Image input (hidden) -->
+<input type="file" id="chatImageInput" accept="image/*" style="display:none" onchange="onChatImageSelected(event)">
+
+<div id="toast"></div>
+<script src="main.js"></script>
+
+</body>
+</html>
